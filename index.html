@@ -1,0 +1,2461 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rollenspiel beim Einkaufen · 购物对话实战</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & STRICT TYPOGRAPHY RULES
+       ========================================================================== */
+    :root {
+      --bg-cream: #FDF8F0;
+      --bg-card: #FFFFFF;
+      --bg-warm-tint: #F7EFE2;
+      --bg-shelf: #EFE4D2;
+      --bg-night: #2B2438;
+      --bg-night-card: #382F47;
+      --primary-red: #D94E34;
+      --primary-red-dark: #B53B24;
+      --jade-green: #2E7D5B;
+      --jade-green-dark: #215E44;
+      --gold-accent: #E5A93B;
+      --text-main: #2A2522;
+      --text-muted: #685E56;
+      --border-soft: #E4D7C5;
+      --shadow-sm: 0 3px 8px rgba(42, 37, 34, 0.08);
+      --shadow-md: 0 8px 20px rgba(42, 37, 34, 0.12);
+      --radius-md: 14px;
+      --radius-lg: 20px;
+
+      /* Mandatory Font Stacks */
+      --font-zh: 'DFKai-SB', 'KaiTi', 'STKaiti', serif;
+      --font-py: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      --font-de: 'Times New Roman', Georgia, serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: var(--bg-cream);
+      color: var(--text-main);
+      font-family: var(--font-de);
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 40px;
+    }
+
+    /* Typography Helper Classes */
+    .zh {
+      font-family: var(--font-zh);
+      font-weight: 600;
+      letter-spacing: 0.03em;
+    }
+
+    .py {
+      font-family: var(--font-py);
+      color: var(--primary-red);
+      font-size: 0.95em;
+    }
+
+    .de, .num {
+      font-family: var(--font-de);
+    }
+
+    /* Visibility Toggles for Differentiated Learning */
+    body.hide-pinyin .py {
+      display: none !important;
+    }
+
+    body.hide-german .de-trans {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       HEADER & TOP NAVIGATION BAR
+       ========================================================================== */
+    header {
+      background: linear-gradient(135deg, #D94E34 0%, #B83A23 100%);
+      color: #FFFDF9;
+      padding: 16px 20px;
+      box-shadow: var(--shadow-md);
+      border-bottom: 4px solid var(--gold-accent);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .title-group h1 {
+      font-family: var(--font-de);
+      font-size: clamp(1.35rem, 2.5vw, 1.85rem);
+      font-weight: bold;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 .zh-title {
+      font-family: var(--font-zh);
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 12px;
+      border-radius: 12px;
+      font-size: 1.15em;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      opacity: 0.92;
+      margin-top: 2px;
+    }
+
+    /* Difficulty & Audio Controls */
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .toggle-pill {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      color: #FFF;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-family: var(--font-de);
+      font-size: 0.92rem;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toggle-pill:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .toggle-pill.active {
+      background: #FFFDF9;
+      color: var(--primary-red-dark);
+      border-color: #FFFDF9;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & MODE / SCENE SWITCHERS
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+    }
+
+    .nav-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      background: var(--bg-card);
+      padding: 12px 16px;
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .mode-tabs, .scene-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-soft);
+      background: var(--bg-cream);
+      color: var(--text-main);
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--primary-red);
+      transform: translateY(-1px);
+    }
+
+    .tab-btn.active-mode {
+      background: var(--primary-red);
+      color: #FFF;
+      border-color: var(--primary-red);
+      box-shadow: 0 4px 10px rgba(217, 78, 52, 0.28);
+    }
+
+    .tab-btn.active-scene {
+      background: var(--jade-green);
+      color: #FFF;
+      border-color: var(--jade-green);
+      box-shadow: 0 4px 10px rgba(46, 125, 91, 0.28);
+    }
+
+    /* ==========================================================================
+       MODE 1: SANDBOX LAYOUT (SHELF + LIVE DIALOGUE & BASKET)
+       ========================================================================== */
+    .sandbox-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sandbox-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Visual Shelf / Stall Card */
+    .shelf-panel {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-md);
+      overflow: hidden;
+      transition: background 0.3s ease;
+    }
+
+    .shelf-header {
+      padding: 14px 20px;
+      background: var(--bg-warm-tint);
+      border-bottom: 2px solid var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .shelf-panel.night-theme .shelf-header {
+      background: linear-gradient(90deg, #322342, #48283A);
+      color: #FFE9C6;
+      border-bottom-color: #5E3A4D;
+    }
+
+    .shelf-panel.night-theme {
+      background: #261F33;
+      border-color: #4B3D63;
+    }
+
+    .shelf-title {
+      font-size: 1.25rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .shelf-hint {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+
+    .shelf-panel.night-theme .shelf-hint {
+      color: #E3C9A8;
+    }
+
+    /* Product Grid */
+    .items-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 14px;
+      padding: 18px;
+    }
+
+    .product-card {
+      background: #FFFDF9;
+      border: 2px solid #E6D9C6;
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    .shelf-panel.night-theme .product-card {
+      background: #FFF9F0;
+      border-color: #E0A958;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .product-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--primary-red);
+      box-shadow: var(--shadow-md);
+    }
+
+    .product-card:active {
+      transform: scale(0.97);
+    }
+
+    .product-card.in-cart {
+      border-color: var(--jade-green);
+      background: #F2FBF6;
+    }
+
+    .item-badge-num {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      background: var(--bg-warm-tint);
+      color: var(--text-muted);
+      font-family: var(--font-de);
+      font-weight: bold;
+      font-size: 0.82rem;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid var(--border-soft);
+    }
+
+    .item-qty-pill {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: var(--jade-green);
+      color: #FFF;
+      font-family: var(--font-de);
+      font-weight: bold;
+      font-size: 0.85rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 6px rgba(46, 125, 91, 0.35);
+    }
+
+    .item-illustration {
+      width: 82px;
+      height: 76px;
+      margin: 6px auto 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .item-illustration svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .item-zh {
+      font-size: 1.45rem;
+      color: var(--text-main);
+      line-height: 1.2;
+    }
+
+    .item-py {
+      font-size: 0.95rem;
+      margin: 2px 0;
+    }
+
+    .item-de {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .item-price-tag {
+      margin-top: 8px;
+      background: var(--bg-warm-tint);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 4px 10px;
+      width: 100%;
+      font-size: 0.98rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .item-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      width: 100%;
+    }
+
+    .btn-speak-mini {
+      flex: 0 0 36px;
+      height: 34px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFF;
+      cursor: pointer;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+
+    .btn-speak-mini:hover {
+      background: #FFEBE6;
+      border-color: var(--primary-red);
+    }
+
+    .btn-add-mini {
+      flex: 1;
+      height: 34px;
+      border-radius: 8px;
+      border: none;
+      background: var(--jade-green);
+      color: #FFF;
+      font-family: var(--font-de);
+      font-weight: bold;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-add-mini:hover {
+      background: var(--jade-green-dark);
+    }
+
+    /* ==========================================================================
+       RIGHT COLUMN: BASKET + LIVE DIALOGUE SCRIPT
+       ========================================================================== */
+    .right-column {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      border: 2px solid var(--border-soft);
+      box-shadow: var(--shadow-md);
+      padding: 18px;
+    }
+
+    .panel-heading {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px dashed var(--border-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Shopping Basket */
+    .basket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .basket-empty {
+      text-align: center;
+      padding: 18px 10px;
+      color: var(--text-muted);
+      background: var(--bg-cream);
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--border-soft);
+    }
+
+    .basket-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-cream);
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-soft);
+      gap: 8px;
+    }
+
+    .basket-item-info {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .basket-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-soft);
+      background: #FFF;
+      font-weight: bold;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      border-color: var(--primary-red);
+      color: var(--primary-red);
+    }
+
+    .qty-btn.del-btn {
+      color: #B53B24;
+      background: #FFF2F0;
+    }
+
+    .clear-cart-btn {
+      background: #FFF2F0;
+      color: var(--primary-red-dark);
+      border: 1px solid #F3C4BC;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: var(--font-de);
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .clear-cart-btn:hover {
+      background: #FFE2DD;
+    }
+
+    /* Live Dialogue Bubbles */
+    .dialogue-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .small-control-btn {
+      padding: 6px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--bg-cream);
+      font-family: var(--font-de);
+      font-size: 0.88rem;
+      font-weight: bold;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: all 0.15s;
+    }
+
+    .small-control-btn.active {
+      background: var(--jade-green);
+      color: #FFF;
+      border-color: var(--jade-green);
+    }
+
+    .dialogue-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .speech-card {
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      border: 1.5px solid var(--border-soft);
+      position: relative;
+      transition: transform 0.15s;
+    }
+
+    .speech-clerk {
+      background: #FFF8EE;
+      border-left: 5px solid var(--primary-red);
+    }
+
+    .speech-customer {
+      background: #F1F9F5;
+      border-left: 5px solid var(--jade-green);
+    }
+
+    .speech-both {
+      background: #F6F4FA;
+      border-left: 5px solid #6E579C;
+    }
+
+    .speech-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+
+    .role-badge {
+      font-size: 0.85rem;
+      font-weight: bold;
+      padding: 2px 9px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .speech-clerk .role-badge {
+      background: #FCE3DD;
+      color: var(--primary-red-dark);
+    }
+
+    .speech-customer .role-badge {
+      background: #D9F0E4;
+      color: var(--jade-green-dark);
+    }
+
+    .speech-both .role-badge {
+      background: #E6DFF2;
+      color: #4D3975;
+    }
+
+    .speech-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .speak-line-btn {
+      background: #FFF;
+      border: 1.5px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 3px 9px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: var(--font-de);
+      font-weight: bold;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .speak-line-btn:hover {
+      border-color: var(--primary-red);
+      background: #FFF3F0;
+    }
+
+    .line-zh {
+      font-size: 1.38rem;
+      color: var(--text-main);
+      margin-top: 2px;
+    }
+
+    .line-py {
+      font-size: 0.98rem;
+      margin-top: 2px;
+    }
+
+    .line-de {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .masked-price {
+      background: #EADBC4;
+      color: transparent;
+      border-radius: 6px;
+      padding: 0 8px;
+      user-select: none;
+      position: relative;
+    }
+
+    .masked-price::after {
+      content: "???";
+      color: var(--text-muted);
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--font-de);
+      font-size: 0.95rem;
+    }
+
+    /* QR Code Payment Box */
+    .qr-pay-area {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed #B9DEC9;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .qr-badge-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #FFF;
+      border: 2px solid var(--primary-red);
+      border-radius: 12px;
+      padding: 6px 10px;
+    }
+
+    .qr-label {
+      background: var(--primary-red);
+      color: #FFF;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      text-align: center;
+    }
+
+    .scan-btn {
+      background: linear-gradient(135deg, var(--jade-green), var(--jade-green-dark));
+      color: #FFF;
+      border: none;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-family: var(--font-de);
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(46, 125, 91, 0.3);
+      transition: transform 0.15s, box-shadow 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .scan-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(46, 125, 91, 0.38);
+    }
+
+    .scan-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pay-success-banner {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      background: #DFF5E8;
+      border: 2px solid var(--jade-green);
+      color: var(--jade-green-dark);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: bold;
+      text-align: center;
+      animation: popIn 0.35s ease;
+    }
+
+    .pay-success-banner.show {
+      display: block;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.9); opacity: 0; }
+      60% { transform: scale(1.03); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+
+    /* ==========================================================================
+       MODE 2: CHALLENGE / QUIZ MODE (闯关挑战)
+       ========================================================================== */
+    .challenge-wrapper {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .challenge-status-bar {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stat-pill {
+      background: var(--bg-warm-tint);
+      border: 1.5px solid var(--border-soft);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .challenge-card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-soft);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .mission-box {
+      background: #FFF7EB;
+      border: 2px solid var(--gold-accent);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin-bottom: 18px;
+    }
+
+    .mission-role-tag {
+      display: inline-block;
+      background: var(--primary-red);
+      color: #FFF;
+      padding: 3px 12px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .mission-role-tag.clerk-role {
+      background: var(--jade-green);
+    }
+
+    .mission-prompt {
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: var(--text-main);
+    }
+
+    .mission-quote {
+      margin-top: 10px;
+      background: #FFF;
+      border-left: 4px solid var(--jade-green);
+      padding: 10px 14px;
+      border-radius: 8px;
+    }
+
+    .challenge-shelf-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 16px 0;
+    }
+
+    .challenge-selected-bar {
+      background: var(--bg-cream);
+      border: 1.5px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      background: #FFF;
+      border: 1.5px solid var(--jade-green);
+      border-radius: 999px;
+      padding: 4px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: bold;
+    }
+
+    .chip button {
+      background: #FFE5E0;
+      border: none;
+      color: var(--primary-red-dark);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .price-input-group {
+      margin-top: 14px;
+      padding: 14px;
+      background: #F1F9F5;
+      border: 1.5px solid #B7DEC9;
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .price-input-group input {
+      width: 110px;
+      padding: 8px 12px;
+      font-size: 1.15rem;
+      font-family: var(--font-de);
+      font-weight: bold;
+      border: 2px solid var(--jade-green);
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .primary-action-btn {
+      background: var(--primary-red);
+      color: #FFF;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 12px;
+      font-family: var(--font-de);
+      font-size: 1.08rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217, 78, 52, 0.3);
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .primary-action-btn:hover {
+      background: var(--primary-red-dark);
+      transform: translateY(-1px);
+    }
+
+    .feedback-box {
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      display: none;
+    }
+
+    .feedback-box.correct {
+      display: block;
+      background: #DFF5E8;
+      border: 2px solid var(--jade-green);
+      color: #1A4D36;
+    }
+
+    .feedback-box.wrong {
+      display: block;
+      background: #FDEAE6;
+      border: 2px solid var(--primary-red);
+      color: #8A2412;
+    }
+
+    .summary-screen {
+      text-align: center;
+      padding: 28px 18px;
+    }
+
+    .summary-trophy {
+      font-size: 3.6rem;
+      margin-bottom: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Toast notification for TTS fallback */
+    .toast-notice {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #2A2522;
+      color: #FFF;
+      padding: 10px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      box-shadow: var(--shadow-md);
+      z-index: 999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .toast-notice.visible {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ========================================================================
+       HEADER
+       ======================================================================== -->
+  <header>
+    <div class="header-inner">
+      <div class="title-group">
+        <h1>
+          <span>🛒 Rollenspiel beim Einkaufen</span>
+          <span class="zh-title">购物对话实战</span>
+        </h1>
+        <div class="subtitle">Interaktives Einkaufstraining für den Chinesischunterricht · 课堂互动情景游戏</div>
+      </div>
+
+      <div class="header-controls" aria-label="Lernhilfen umschalten">
+        <button id="btnTogglePinyin" class="toggle-pill active" type="button" title="Pinyin ein-/ausblenden">
+          <span>🔤 Pinyin: AN</span>
+        </button>
+        <button id="btnToggleGerman" class="toggle-pill active" type="button" title="Deutsche Übersetzung ein-/ausblenden">
+          <span>🇩🇪 Deutsch: AN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       MAIN NAVIGATION BAR
+       ======================================================================== -->
+  <div class="container">
+    <nav class="nav-bar" aria-label="Modus und Ort wählen">
+      <div class="mode-tabs">
+        <button id="tabModeSandbox" class="tab-btn active-mode" type="button">
+          <span>🎭</span>
+          <span>1. <span class="zh">自由点餐与对话</span> (Freies Rollenspiel)</span>
+        </button>
+        <button id="tabModeChallenge" class="tab-btn" type="button">
+          <span>🏆</span>
+          <span>2. <span class="zh">闯关挑战</span> (Einkaufs-Challenge)</span>
+        </button>
+      </div>
+
+      <div id="sceneSwitcherBox" class="scene-tabs">
+        <button id="tabSceneSupermarket" class="tab-btn active-scene" type="button">
+          <span>🏬</span>
+          <span><span class="zh">超市</span> Supermarkt</span>
+        </button>
+        <button id="tabSceneNightmarket" class="tab-btn" type="button">
+          <span>🏮</span>
+          <span><span class="zh">夜市</span> Nachtmarkt</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- ======================================================================
+         MODE 1: SANDBOX ROLEPLAY (自由点餐与对话模拟)
+         ====================================================================== -->
+    <main id="viewSandbox" class="sandbox-grid">
+      <!-- Left: Illustrated Shelf / Stall -->
+      <section id="shelfPanel" class="shelf-panel" aria-labelledby="shelfTitleText">
+        <div class="shelf-header">
+          <div id="shelfTitleText" class="shelf-title">
+            <span>🏬</span>
+            <span><span class="zh">超市货架</span> · Supermarkt-Regal</span>
+          </div>
+          <div class="shelf-hint">Klicke auf ein Produkt! · <span class="zh">点击商品加入购物篮</span></div>
+        </div>
+
+        <div id="sandboxItemsGrid" class="items-grid">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </section>
+
+      <!-- Right: Basket & Live Dialogue Generator -->
+      <aside class="right-column">
+        <!-- Shopping Basket -->
+        <section class="panel-box" aria-label="Einkaufskorb">
+          <div class="panel-heading">
+            <span>🧺 <span class="zh">我的购物篮</span> (Einkaufskorb)</span>
+            <button id="btnClearCart" class="clear-cart-btn" type="button">🗑️ Leeren (<span class="zh">清空</span>)</button>
+          </div>
+          <div id="basketList" class="basket-list">
+            <!-- Populated dynamically -->
+          </div>
+        </section>
+
+        <!-- Live Dialogue Script -->
+        <section class="panel-box" aria-label="Live-Dialog">
+          <div class="panel-heading">
+            <span>💬 <span class="zh">情景对话台词</span> (Live-Dialog)</span>
+          </div>
+
+          <div class="dialogue-toolbar">
+            <button id="btnPhraseStyle" class="small-control-btn active" type="button" title="Zwischen genauem Produktnamen und 'dieses hier' wechseln">
+              🗣️ Satzbau: <span class="zh">具体商品</span> (Genau)
+            </button>
+            <button id="btnHidePrice" class="small-control-btn" type="button" title="Gesamtpreis zum Kopfrechnen verdecken">
+              🙈 Preis verdecken (<span class="zh">隐藏总价</span>)
+            </button>
+          </div>
+
+          <div class="dialogue-stream">
+            <!-- Line 1: Clerk Greeting -->
+            <div class="speech-card speech-clerk">
+              <div class="speech-top">
+                <span class="role-badge">🧑‍💼 <span class="zh">店员</span> (Verkäufer/in)</span>
+                <button class="speak-line-btn" type="button" data-speak="您好！要买什么？">🔊 Anhören</button>
+              </div>
+              <div class="line-zh zh">您好！要买什么？</div>
+              <div class="line-py py">Nǐn hǎo! Yào mǎi shénme?</div>
+              <div class="line-de de-trans">Hallo! Was möchten Sie kaufen?</div>
+            </div>
+
+            <!-- Line 2: Customer Order (Dynamic) -->
+            <div class="speech-card speech-customer">
+              <div class="speech-top">
+                <span class="role-badge">🛍️ <span class="zh">顾客</span> (Kunde/in)</span>
+                <button id="btnSpeakCustomer" class="speak-line-btn" type="button">🔊 Anhören</button>
+              </div>
+              <div id="custLineZh" class="line-zh zh">我要买这个（……还有这个）。多少钱？</div>
+              <div id="custLinePy" class="line-py py">Wǒ yào mǎi zhège (... hái yǒu zhège). Duōshao qián?</div>
+              <div id="custLineDe" class="line-de de-trans">Ich möchte das ... (und das) kaufen. Wie viel kostet es?</div>
+            </div>
+
+            <!-- Line 3: Clerk Total Price (Dynamic) -->
+            <div class="speech-card speech-clerk">
+              <div class="speech-top">
+                <span class="role-badge">🧑‍💼 <span class="zh">店员</span> (Verkäufer/in)</span>
+                <button id="btnSpeakPrice" class="speak-line-btn" type="button">🔊 Anhören</button>
+              </div>
+              <div id="clerkLineZh" class="line-zh zh">一共 <span id="totalZhSpan">零</span>块。（<span id="totalNumSpan" class="num">0</span>块）</div>
+              <div id="clerkLinePy" class="line-py py">Yígòng líng kuài.</div>
+              <div id="clerkLineDe" class="line-de de-trans">Zusammen 0 Yuan (chinesisches Geld).</div>
+            </div>
+
+            <!-- Line 4: Customer QR Payment -->
+            <div class="speech-card speech-customer">
+              <div class="speech-top">
+                <span class="role-badge">📱 <span class="zh">顾客</span> (Kunde/in)</span>
+                <button class="speak-line-btn" type="button" data-speak="我扫你。">🔊 Anhören</button>
+              </div>
+              <div class="line-zh zh">我扫你。</div>
+              <div class="line-py py">Wǒ sǎo nǐ.</div>
+              <div class="line-de de-trans">Ich scanne deinen Code.</div>
+
+              <div class="qr-pay-area">
+                <div class="qr-badge-card" aria-label="Chinesischer Bezahl-QR-Code">
+                  <div class="qr-label zh">收款码</div>
+                  <!-- Crisp Inline SVG QR Code -->
+                  <svg width="46" height="46" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect width="36" height="36" rx="4" fill="#FFF"/>
+                    <rect x="3" y="3" width="10" height="10" stroke="#222" stroke-width="2.5"/>
+                    <rect x="6" y="6" width="4" height="4" fill="#222"/>
+                    <rect x="23" y="3" width="10" height="10" stroke="#222" stroke-width="2.5"/>
+                    <rect x="26" y="6" width="4" height="4" fill="#222"/>
+                    <rect x="3" y="23" width="10" height="10" stroke="#222" stroke-width="2.5"/>
+                    <rect x="6" y="26" width="4" height="4" fill="#222"/>
+                    <rect x="16" y="4" width="4" height="4" fill="#222"/>
+                    <rect x="16" y="12" width="4" height="8" fill="#222"/>
+                    <rect x="4" y="16" width="8" height="4" fill="#222"/>
+                    <rect x="23" y="16" width="4" height="4" fill="#222"/>
+                    <rect x="29" y="16" width="4" height="8" fill="#222"/>
+                    <rect x="16" y="24" width="8" height="4" fill="#222"/>
+                    <rect x="25" y="29" width="8" height="4" fill="#222"/>
+                  </svg>
+                </div>
+
+                <button id="btnScanPay" class="scan-btn" type="button">
+                  <span>📲</span>
+                  <span><span class="zh">扫码付款</span> (QR-Code scannen)</span>
+                </button>
+
+                <div id="paySuccessBanner" class="pay-success-banner">
+                  ✅ <span class="zh">支付成功！</span> (Zahlung erfolgreich! <span id="paidAmountText" class="num">0</span> <span class="zh">块</span>)
+                </div>
+              </div>
+            </div>
+
+            <!-- Line 5: Both Goodbye -->
+            <div class="speech-card speech-both">
+              <div class="speech-top">
+                <span class="role-badge">🤝 <span class="zh">双方</span> (Beide)</span>
+                <button class="speak-line-btn" type="button" data-speak="谢谢！再见！">🔊 Anhören</button>
+              </div>
+              <div class="line-zh zh">谢谢！再见！</div>
+              <div class="line-py py">Xièxie! Zàijiàn!</div>
+              <div class="line-de de-trans">Danke! Tschüss!</div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <!-- ======================================================================
+         MODE 2: CHALLENGE / QUIZ GAME (闯关挑战)
+         ====================================================================== -->
+    <main id="viewChallenge" class="challenge-wrapper hidden">
+      <div class="challenge-status-bar">
+        <div class="stat-pill">🎯 Runde: <span id="chalRoundNum" class="num">1</span> / <span class="num">6</span></div>
+        <div class="stat-pill">⭐ Punkte: <span id="chalScore" class="num">0</span></div>
+        <div class="stat-pill">🔥 Serie: <span id="chalStreak" class="num">0</span></div>
+        <button id="btnRestartChallenge" class="small-control-btn" type="button">🔄 Neu starten</button>
+      </div>
+
+      <div id="challengeCard" class="challenge-card">
+        <!-- Active Round Content -->
+        <div id="challengeActiveArea">
+          <div class="mission-box">
+            <div id="missionRoleBadge" class="mission-role-tag">🛍️ Deine Rolle: Kunde/in (顾客)</div>
+            <div id="missionInstruction" class="mission-prompt">Lade Aufgabe...</div>
+            <div id="missionQuoteBox" class="mission-quote hidden">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <span style="font-size:0.88rem; font-weight:bold; color:#685E56;">🗣️ Bestellung des Kunden (<span class="zh">顾客说</span>):</span>
+                <button id="btnSpeakMission" class="speak-line-btn" type="button">🔊 Vorlesen</button>
+              </div>
+              <div id="missionQuoteZh" class="line-zh zh" style="margin-top:4px;"></div>
+              <div id="missionQuotePy" class="line-py py"></div>
+            </div>
+          </div>
+
+          <div style="font-weight:bold; margin-bottom:6px;">
+            <span id="chalSceneLabel">🏬 Supermarkt (超市)</span> — Klicke die passenden Artikel an:
+          </div>
+
+          <div id="challengeItemsGrid" class="challenge-shelf-grid">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="challenge-selected-bar">
+            <div class="selected-chips" id="chalSelectedChips">
+              <span style="color:#685E56;">Noch nichts ausgewählt...</span>
+            </div>
+            <button id="btnChalClear" class="clear-cart-btn" type="button">🗑️ Auswahl löschen</button>
+          </div>
+
+          <!-- Extra Price Input for Clerk Rounds -->
+          <div id="clerkPriceInputBox" class="price-input-group hidden">
+            <label for="clerkTotalInput" style="font-weight:bold;">
+              🧮 Wie viel kostet alles zusammen? (<span class="zh">一共多少钱？</span>):
+            </label>
+            <input id="clerkTotalInput" type="number" min="0" max="999" placeholder="?" />
+            <span class="zh" style="font-size:1.25rem;">块 (kuài)</span>
+          </div>
+
+          <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+            <button id="btnSubmitAnswer" class="primary-action-btn" type="button">✅ Antwort prüfen (<span class="zh">提交答案</span>)</button>
+            <button id="btnNextRound" class="primary-action-btn hidden" style="background:var(--jade-green);" type="button">➡️ Nächste Runde (<span class="zh">下一题</span>)</button>
+          </div>
+
+          <div id="chalFeedbackBox" class="feedback-box"></div>
+        </div>
+
+        <!-- Final Summary Screen -->
+        <div id="challengeSummaryArea" class="summary-screen hidden">
+          <div class="summary-trophy">🏆🎉</div>
+          <h2 style="font-size:1.7rem; margin-bottom:8px;">
+            <span class="zh">太棒了！</span> Einkaufs-Challenge abgeschlossen!
+          </h2>
+          <p id="summaryScoreText" style="font-size:1.25rem; margin-bottom:14px;"></p>
+          <p id="summaryComment" style="color:var(--text-muted); margin-bottom:20px;"></p>
+          <button id="btnPlayAgainFinal" class="primary-action-btn" type="button">🔄 Noch einmal spielen (<span class="zh">再玩一次</span>)</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
+
+  <!-- ========================================================================
+       APPLICATION LOGIC (100% SELF-CONTAINED OFFLINE JAVASCRIPT)
+       ======================================================================== -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ======================================================================
+         1. PRODUCT DATABASE WITH CRISP INLINE SVG ILLUSTRATIONS
+         ====================================================================== */
+      const ITEMS_DATA = {
+        supermarket: [
+          {
+            id: "sm_1",
+            num: 1,
+            zh: "水果",
+            py: "shuǐguǒ",
+            de: "Obst",
+            unitCount: 1,
+            unitZh: "斤",
+            unitPy: "jīn",
+            unitDe: "500g / Pfund",
+            price: 8,
+            svg: `<svg viewBox="0 0 100 85">
+              <path d="M18 48 Q50 58 82 48 L75 72 Q50 78 25 72 Z" fill="#C48246" stroke="#6E421B" stroke-width="2.5"/>
+              <path d="M22 55 L78 55 M24 63 L76 63" stroke="#8C5423" stroke-width="2"/>
+              <path d="M25 46 Q18 28 36 20 Q32 35 42 46 Z" fill="#FFD43B" stroke="#9E7B0B" stroke-width="2"/>
+              <circle cx="46" cy="40" r="12" fill="#E03131" stroke="#7A1616" stroke-width="2"/>
+              <path d="M46 28 Q49 22 54 24" stroke="#2B8A3E" stroke-width="2.5" fill="none"/>
+              <circle cx="66" cy="41" r="12" fill="#F76707" stroke="#8C3600" stroke-width="2"/>
+              <ellipse cx="69" cy="28" rx="5" ry="2.5" fill="#2F9E44"/>
+            </svg>`
+          },
+          {
+            id: "sm_2",
+            num: 2,
+            zh: "巧克力",
+            py: "qiǎokèlì",
+            de: "Schokolade",
+            unitCount: 1,
+            unitZh: "盒",
+            unitPy: "hé",
+            unitDe: "Schachtel",
+            price: 35,
+            svg: `<svg viewBox="0 0 100 85">
+              <rect x="24" y="14" width="52" height="58" rx="6" fill="#6F3E22" stroke="#3D1E0D" stroke-width="2.5"/>
+              <rect x="30" y="20" width="18" height="14" rx="2" fill="#8C5230" stroke="#4D2712" stroke-width="1.5"/>
+              <rect x="52" y="20" width="18" height="14" rx="2" fill="#8C5230" stroke="#4D2712" stroke-width="1.5"/>
+              <rect x="30" y="38" width="18" height="14" rx="2" fill="#8C5230" stroke="#4D2712" stroke-width="1.5"/>
+              <rect x="52" y="38" width="18" height="14" rx="2" fill="#8C5230" stroke="#4D2712" stroke-width="1.5"/>
+              <path d="M22 46 L78 46 L78 72 Q78 75 74 75 L26 75 Q22 75 22 72 Z" fill="#D94E34" stroke="#7A1F10" stroke-width="2"/>
+              <rect x="32" y="54" width="36" height="12" rx="3" fill="#FFF3BF"/>
+            </svg>`
+          },
+          {
+            id: "sm_3",
+            num: 3,
+            zh: "薯片",
+            py: "shǔpiàn",
+            de: "Kartoffelchips",
+            unitCount: 1,
+            unitZh: "包",
+            unitPy: "bāo",
+            unitDe: "Tüte",
+            price: 12,
+            svg: `<svg viewBox="0 0 100 85">
+              <path d="M26 14 L74 14 L70 72 L30 72 Z" fill="#F59F00" stroke="#9C5D00" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M26 14 L74 14 L73 21 L27 21 Z" fill="#E03131"/>
+              <ellipse cx="50" cy="36" rx="16" ry="9" fill="#E03131" stroke="#FFF" stroke-width="1.5"/>
+              <ellipse cx="44" cy="56" rx="9" ry="6" transform="rotate(-15 44 56)" fill="#FFE066" stroke="#B58900" stroke-width="1.5"/>
+              <ellipse cx="57" cy="58" rx="9" ry="6" transform="rotate(18 57 58)" fill="#FFE066" stroke="#B58900" stroke-width="1.5"/>
+            </svg>`
+          },
+          {
+            id: "sm_4",
+            num: 4,
+            zh: "面包",
+            py: "miànbāo",
+            de: "Toastbrot",
+            unitCount: 1,
+            unitZh: "袋",
+            unitPy: "dài",
+            unitDe: "Beutel",
+            price: 16,
+            svg: `<svg viewBox="0 0 100 85">
+              <path d="M36 12 L64 12 L58 24 L42 24 Z" fill="#FFF3BF" stroke="#A67C37" stroke-width="2"/>
+              <rect x="44" y="21" width="12" height="5" rx="2" fill="#D94E34"/>
+              <path d="M26 36 Q26 24 50 24 Q74 24 74 36 L72 72 Q72 76 66 76 L34 76 Q28 76 28 72 Z" fill="#E8A85A" stroke="#8C5319" stroke-width="2.5"/>
+              <path d="M32 37 Q32 29 50 29 Q68 29 68 37 L67 70 L33 70 Z" fill="#FFF4E0"/>
+            </svg>`
+          },
+          {
+            id: "sm_5",
+            num: 5,
+            zh: "矿泉水",
+            py: "kuàngquánshuǐ",
+            de: "Mineralwasser",
+            unitCount: 1,
+            unitZh: "瓶",
+            unitPy: "píng",
+            unitDe: "Flasche",
+            price: 3,
+            svg: `<svg viewBox="0 0 100 85">
+              <rect x="43" y="10" width="14" height="8" rx="2" fill="#1971C2" stroke="#0B3D6E" stroke-width="2"/>
+              <path d="M43 18 L35 30 L35 72 Q35 76 40 76 L60 76 Q65 76 65 72 L65 30 L57 18 Z" fill="#D0EBFF" stroke="#1971C2" stroke-width="2.5"/>
+              <rect x="35" y="42" width="30" height="18" fill="#339AF0"/>
+              <path d="M50 45 C47 50 46 52 46 54 A4 4 0 0 0 54 54 C54 52 53 50 50 45 Z" fill="#FFF"/>
+            </svg>`
+          },
+          {
+            id: "sm_6",
+            num: 6,
+            zh: "苏打水",
+            py: "sūdǎshuǐ",
+            de: "Sprudelwasser",
+            unitCount: 1,
+            unitZh: "瓶",
+            unitPy: "píng",
+            unitDe: "Flasche",
+            price: 6,
+            svg: `<svg viewBox="0 0 100 85">
+              <rect x="43" y="10" width="14" height="8" rx="2" fill="#0CA678" stroke="#065A40" stroke-width="2"/>
+              <path d="M43 18 L36 32 L36 72 Q36 76 41 76 L59 76 Q64 76 64 72 L64 32 L57 18 Z" fill="#C3FAE8" stroke="#0CA678" stroke-width="2.5"/>
+              <rect x="36" y="43" width="28" height="16" fill="#20C997"/>
+              <circle cx="44" cy="34" r="2" fill="#FFF"/>
+              <circle cx="54" cy="30" r="2.5" fill="#FFF"/>
+              <circle cx="48" cy="65" r="2" fill="#FFF"/>
+            </svg>`
+          },
+          {
+            id: "sm_7",
+            num: 7,
+            zh: "果汁",
+            py: "guǒzhī",
+            de: "Fruchtsaft",
+            unitCount: 1,
+            unitZh: "盒",
+            unitPy: "hé",
+            unitDe: "Packung",
+            price: 25,
+            svg: `<svg viewBox="0 0 100 85">
+              <polygon points="32,26 50,14 68,26" fill="#FFD43B" stroke="#B58900" stroke-width="2.2"/>
+              <rect x="32" y="26" width="36" height="48" rx="3" fill="#FF922B" stroke="#9C4A00" stroke-width="2.5"/>
+              <circle cx="50" cy="54" r="10" fill="#FFD43B" stroke="#E8590C" stroke-width="2"/>
+              <ellipse cx="53" cy="43" rx="5" ry="2.5" fill="#2F9E44"/>
+            </svg>`
+          },
+          {
+            id: "sm_8",
+            num: 8,
+            zh: "茶",
+            py: "chá",
+            de: "Grüner Tee",
+            unitCount: 1,
+            unitZh: "瓶",
+            unitPy: "píng",
+            unitDe: "Flasche",
+            price: 7,
+            svg: `<svg viewBox="0 0 100 85">
+              <rect x="43" y="10" width="14" height="8" rx="2" fill="#2B8A3E" stroke="#164A21" stroke-width="2"/>
+              <path d="M43 18 L36 30 L36 72 Q36 76 41 76 L59 76 Q64 76 64 72 L64 30 L57 18 Z" fill="#B2F2BB" stroke="#2B8A3E" stroke-width="2.5"/>
+              <rect x="36" y="42" width="28" height="18" fill="#51CF66"/>
+              <path d="M44 53 Q50 43 56 51 Q50 58 44 53 Z" fill="#2B8A3E"/>
+            </svg>`
+          },
+          {
+            id: "sm_9",
+            num: 9,
+            zh: "牛奶",
+            py: "niúnǎi",
+            de: "Milch",
+            unitCount: 1,
+            unitZh: "盒",
+            unitPy: "hé",
+            unitDe: "Packung",
+            price: 15,
+            svg: `<svg viewBox="0 0 100 85">
+              <polygon points="32,26 50,14 68,26" fill="#4DABF7" stroke="#1864AB" stroke-width="2.2"/>
+              <rect x="32" y="26" width="36" height="48" rx="3" fill="#FFFFFF" stroke="#1864AB" stroke-width="2.5"/>
+              <rect x="32" y="42" width="36" height="20" fill="#339AF0"/>
+              <text x="50" y="56" text-anchor="middle" fill="#FFF" font-size="11" font-weight="bold" font-family="sans-serif">MILK</text>
+            </svg>`
+          }
+        ],
+
+        nightmarket: [
+          {
+            id: "nm_1",
+            num: 1,
+            zh: "饺子",
+            py: "jiǎozi",
+            de: "Teigtaschen (10 Stk.)",
+            unitCount: 10,
+            unitZh: "个",
+            unitPy: "gè",
+            unitDe: "Stück",
+            price: 25,
+            svg: `<svg viewBox="0 0 100 85">
+              <ellipse cx="50" cy="64" rx="38" ry="12" fill="#F1F3F5" stroke="#868E96" stroke-width="2.5"/>
+              <path d="M26 56 Q38 38 50 56 Z" fill="#FFF3BF" stroke="#B58900" stroke-width="2"/>
+              <path d="M48 56 Q60 38 72 56 Z" fill="#FFF3BF" stroke="#B58900" stroke-width="2"/>
+              <path d="M36 62 Q50 42 64 62 Z" fill="#FFE066" stroke="#9C6F00" stroke-width="2"/>
+            </svg>`
+          },
+          {
+            id: "nm_2",
+            num: 2,
+            zh: "面条",
+            py: "miàntiáo",
+            de: "Nudelsuppe",
+            unitCount: 1,
+            unitZh: "碗",
+            unitPy: "wǎn",
+            unitDe: "Schüssel",
+            price: 20,
+            svg: `<svg viewBox="0 0 100 85">
+              <path d="M20 44 L80 44 Q76 74 50 74 Q24 74 20 44 Z" fill="#FFFDF9" stroke="#C92A2A" stroke-width="2.5"/>
+              <path d="M22 50 L78 50" stroke="#C92A2A" stroke-width="3"/>
+              <ellipse cx="50" cy="44" rx="28" ry="7" fill="#FCC419" stroke="#B58900" stroke-width="1.8"/>
+              <path d="M34 44 Q42 38 50 44 Q58 38 66 44" stroke="#E67700" stroke-width="2.5" fill="none"/>
+              <circle cx="42" cy="43" r="3.5" fill="#40C057"/>
+              <path d="M38 28 Q35 20 39 14 M50 26 Q47 18 51 12 M62 28 Q59 20 63 14" stroke="#ADB5BD" stroke-width="2" fill="none" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "nm_3",
+            num: 3,
+            zh: "烤串",
+            py: "kǎochuàn",
+            de: "Grillspieße (3 Spieße)",
+            unitCount: 3,
+            unitZh: "串",
+            unitPy: "chuàn",
+            unitDe: "Spieße",
+            price: 15,
+            svg: `<svg viewBox="0 0 100 85">
+              <line x1="20" y1="70" x2="72" y2="18" stroke="#A67C37" stroke-width="3" stroke-linecap="round"/>
+              <line x1="32" y1="74" x2="84" y2="22" stroke="#A67C37" stroke-width="3" stroke-linecap="round"/>
+              <rect x="34" y="44" width="12" height="10" rx="3" transform="rotate(-45 34 44)" fill="#9C4221" stroke="#5C220D" stroke-width="1.8"/>
+              <rect x="46" y="32" width="12" height="10" rx="3" transform="rotate(-45 46 32)" fill="#2F9E44" stroke="#185925" stroke-width="1.8"/>
+              <rect x="57" y="21" width="12" height="10" rx="3" transform="rotate(-45 57 21)" fill="#9C4221" stroke="#5C220D" stroke-width="1.8"/>
+              <rect x="46" y="48" width="12" height="10" rx="3" transform="rotate(-45 46 48)" fill="#9C4221" stroke="#5C220D" stroke-width="1.8"/>
+              <rect x="58" y="36" width="12" height="10" rx="3" transform="rotate(-45 58 36)" fill="#9C4221" stroke="#5C220D" stroke-width="1.8"/>
+            </svg>`
+          },
+          {
+            id: "nm_4",
+            num: 4,
+            zh: "炒面",
+            py: "chǎomiàn",
+            de: "Gebratene Nudeln",
+            unitCount: 1,
+            unitZh: "盒",
+            unitPy: "hé",
+            unitDe: "Box",
+            price: 18,
+            svg: `<svg viewBox="0 0 100 85">
+              <polygon points="28,36 72,36 66,74 34,74" fill="#E8C391" stroke="#8C5E2A" stroke-width="2.5"/>
+              <polygon points="28,36 18,26 34,26 38,36" fill="#F3D9B1" stroke="#8C5E2A" stroke-width="2"/>
+              <polygon points="72,36 82,26 66,26 62,36" fill="#F3D9B1" stroke="#8C5E2A" stroke-width="2"/>
+              <path d="M32 36 Q42 22 50 34 Q58 22 68 36" fill="#F59F00" stroke="#9C5D00" stroke-width="2"/>
+              <path d="M36 35 Q45 27 54 35 Q60 28 65 35" stroke="#D94E34" stroke-width="2" fill="none"/>
+            </svg>`
+          },
+          {
+            id: "nm_5",
+            num: 5,
+            zh: "烤鱿鱼",
+            py: "kǎoyóuyú",
+            de: "Gegrillter Tintenfisch",
+            unitCount: 1,
+            unitZh: "串",
+            unitPy: "chuàn",
+            unitDe: "Spieß",
+            price: 22,
+            svg: `<svg viewBox="0 0 100 85">
+              <line x1="22" y1="68" x2="78" y2="16" stroke="#A67C37" stroke-width="3.5" stroke-linecap="round"/>
+              <path d="M46 28 L66 20 L60 40 L42 52 L34 44 Z" fill="#F08C00" stroke="#8C4A00" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M44 36 L54 44 M49 30 L59 38" stroke="#8C4A00" stroke-width="2"/>
+              <path d="M36 48 Q28 56 26 62 M40 50 Q34 60 34 66 M44 51 Q42 61 44 66" stroke="#D94E34" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            </svg>`
+          },
+          {
+            id: "nm_6",
+            num: 6,
+            zh: "糖葫芦",
+            py: "tánghúlu",
+            de: "Kandierte Früchte",
+            unitCount: 1,
+            unitZh: "串",
+            unitPy: "chuàn",
+            unitDe: "Spieß",
+            price: 10,
+            svg: `<svg viewBox="0 0 100 85">
+              <line x1="50" y1="10" x2="50" y2="78" stroke="#A67C37" stroke-width="3.5" stroke-linecap="round"/>
+              <circle cx="50" cy="22" r="8.5" fill="#E03131" stroke="#8A1111" stroke-width="2"/>
+              <circle cx="50" cy="38" r="9" fill="#E03131" stroke="#8A1111" stroke-width="2"/>
+              <circle cx="50" cy="55" r="9.5" fill="#E03131" stroke="#8A1111" stroke-width="2"/>
+              <circle cx="47" cy="19" r="2.2" fill="#FFF" opacity="0.8"/>
+              <circle cx="47" cy="35" r="2.2" fill="#FFF" opacity="0.8"/>
+              <circle cx="47" cy="52" r="2.2" fill="#FFF" opacity="0.8"/>
+            </svg>`
+          },
+          {
+            id: "nm_7",
+            num: 7,
+            zh: "可乐",
+            py: "kělè",
+            de: "Cola",
+            unitCount: 1,
+            unitZh: "瓶",
+            unitPy: "píng",
+            unitDe: "Flasche",
+            price: 5,
+            svg: `<svg viewBox="0 0 100 85">
+              <rect x="43" y="10" width="14" height="8" rx="2" fill="#E03131" stroke="#7A1111" stroke-width="2"/>
+              <path d="M43 18 L36 32 Q39 45 36 56 L36 72 Q36 76 41 76 L59 76 Q64 76 64 72 L64 56 Q61 45 64 32 L57 18 Z" fill="#4A2511" stroke="#261105" stroke-width="2.5"/>
+              <rect x="37" y="42" width="26" height="14" fill="#E03131"/>
+              <path d="M39 49 Q50 45 61 49" stroke="#FFF" stroke-width="2" fill="none"/>
+            </svg>`
+          }
+        ]
+      };
+
+      /* ======================================================================
+         2. CHINESE NUMBER CONVERTER (FOR NATURAL SPOKEN CHINESE & PINYIN)
+         ====================================================================== */
+      const ZH_DIGITS = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+      const PY_DIGITS = ["líng", "yī", "èr", "sān", "sì", "wǔ", "liù", "qī", "bā", "jiǔ"];
+
+      // Tone sandhi helper for "一" (yī) before measure words
+      function getYiPinyinForUnit(unitPy) {
+        // 4th tone measure words: 个(gè), 袋(dài), 串(chuàn), 盒(hé is 2nd, 瓶 píng 2nd, 碗 wǎn 3rd, 斤 jīn 1st, 包 bāo 1st)
+        const fourthToneUnits = ["gè", "dài", "chuàn"];
+        return fourthToneUnits.includes(unitPy) ? "yí" : "yì";
+      }
+
+      // Measure-word quantity phrase (uses 两 liǎng for 2)
+      function formatMeasureQuantity(count, unitZh, unitPy) {
+        if (count === 1) {
+          return { zh: "一" + unitZh, py: getYiPinyinForUnit(unitPy) + " " + unitPy };
+        }
+        if (count === 2) {
+          return { zh: "两" + unitZh, py: "liǎng " + unitPy };
+        }
+        const numObj = numberToChinese(count);
+        return { zh: numObj.zh + unitZh, py: numObj.py + " " + unitPy };
+      }
+
+      // Convert integer (0 - 999) to Chinese characters & Pinyin
+      function numberToChinese(n) {
+        n = Math.floor(Math.max(0, n));
+        if (n === 0) return { zh: "零", py: "líng" };
+        if (n < 10) return { zh: ZH_DIGITS[n], py: PY_DIGITS[n] };
+        if (n === 10) return { zh: "十", py: "shí" };
+        if (n < 20) {
+          return {
+            zh: "十" + ZH_DIGITS[n % 10],
+            py: "shí " + PY_DIGITS[n % 10]
+          };
+        }
+        if (n < 100) {
+          const tens = Math.floor(n / 10);
+          const ones = n % 10;
+          return {
+            zh: ZH_DIGITS[tens] + "十" + (ones > 0 ? ZH_DIGITS[ones] : ""),
+            py: PY_DIGITS[tens] + " shí" + (ones > 0 ? " " + PY_DIGITS[ones] : "")
+          };
+        }
+        // 100 - 999
+        const hundreds = Math.floor(n / 100);
+        const rem = n % 100;
+        if (rem === 0) {
+          return { zh: ZH_DIGITS[hundreds] + "百", py: PY_DIGITS[hundreds] + " bǎi" };
+        }
+        if (rem < 10) {
+          return {
+            zh: ZH_DIGITS[hundreds] + "百零" + ZH_DIGITS[rem],
+            py: PY_DIGITS[hundreds] + " bǎi líng " + PY_DIGITS[rem]
+          };
+        }
+        const tensPart = rem < 20
+          ? { zh: "一十" + (rem % 10 ? ZH_DIGITS[rem % 10] : ""), py: "yī shí" + (rem % 10 ? " " + PY_DIGITS[rem % 10] : "") }
+          : numberToChinese(rem);
+        return {
+          zh: ZH_DIGITS[hundreds] + "百" + tensPart.zh,
+          py: PY_DIGITS[hundreds] + " bǎi " + tensPart.py
+        };
+      }
+
+      /* ======================================================================
+         3. AUDIO: WEB SPEECH TTS + WEB AUDIO QR BEEP & FEEDBACK CHIMES
+         ====================================================================== */
+      let audioCtx = null;
+      function getAudioContext() {
+        if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type = "sine", delay = 0) {
+        try {
+          const ctx = getAudioContext();
+          if (!ctx) return;
+          if (ctx.state === "suspended") ctx.resume();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+          gain.gain.setValueAtTime(0.14, ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + delay);
+          osc.stop(ctx.currentTime + delay + duration);
+        } catch (e) {
+          // Ignore audio errors on restricted devices
+        }
+      }
+
+      function playScanBeep() {
+        playTone(1046.5, 0.12, "sine", 0);
+        playTone(1318.5, 0.22, "sine", 0.11);
+      }
+
+      function playSuccessChime() {
+        playTone(523.25, 0.14, "triangle", 0);
+        playTone(659.25, 0.14, "triangle", 0.12);
+        playTone(783.99, 0.26, "triangle", 0.24);
+      }
+
+      function playErrorSound() {
+        playTone(220, 0.18, "sawtooth", 0);
+        playTone(185, 0.25, "sawtooth", 0.16);
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById("toastNotice");
+        toast.textContent = msg;
+        toast.classList.add("visible");
+        clearTimeout(toast._timer);
+        toast._timer = setTimeout(() => toast.classList.remove("visible"), 2600);
+      }
+
+      function speakChinese(text) {
+        if (!("speechSynthesis" in window)) {
+          showToast("🔇 Sprachausgabe wird von diesem Browser offline nicht unterstützt.");
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "zh-CN";
+          utter.rate = 0.88; // Slightly slower for middle-school learners
+          const voices = window.speechSynthesis.getVoices();
+          const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("zh"));
+          if (zhVoice) utter.voice = zhVoice;
+          utter.onerror = () => {
+            showToast("🔇 Chinesische Stimme offline nicht installiert.");
+          };
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          showToast("🔇 Sprachausgabe derzeit nicht verfügbar.");
+        }
+      }
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.getVoices();
+      }
+
+      /* ======================================================================
+         4. APPLICATION STATE
+         ====================================================================== */
+      const state = {
+        mode: "sandbox", // "sandbox" | "challenge"
+        scene: "supermarket", // "supermarket" | "nightmarket"
+        cart: {}, // { itemId: quantity }
+        exactSentenceMode: true, // true: "我要买一盒巧克力" | false: "我要买这个"
+        hidePrice: false,
+        showPinyin: true,
+        showGerman: true
+      };
+
+      function getAllItemsMap() {
+        const map = {};
+        [...ITEMS_DATA.supermarket, ...ITEMS_DATA.nightmarket].forEach(it => {
+          map[it.id] = it;
+        });
+        return map;
+      }
+      const ALL_ITEMS_MAP = getAllItemsMap();
+
+      /* ======================================================================
+         5. SANDBOX RENDERING & DIALOGUE GENERATOR
+         ====================================================================== */
+      function renderSandboxShelf() {
+        const shelfPanel = document.getElementById("shelfPanel");
+        const shelfTitleText = document.getElementById("shelfTitleText");
+        const grid = document.getElementById("sandboxItemsGrid");
+
+        if (state.scene === "supermarket") {
+          shelfPanel.classList.remove("night-theme");
+          shelfTitleText.innerHTML = `<span>🏬</span><span><span class="zh">超市货架</span> · Supermarkt-Regal</span>`;
+        } else {
+          shelfPanel.classList.add("night-theme");
+          shelfTitleText.innerHTML = `<span>🏮</span><span><span class="zh">夜市小吃摊</span> · Nachtmarkt-Stand</span>`;
+        }
+
+        const items = ITEMS_DATA[state.scene];
+        grid.innerHTML = items.map(item => {
+          const qty = state.cart[item.id] || 0;
+          return `
+            <div class="product-card ${qty > 0 ? "in-cart" : ""}" data-item-id="${item.id}" role="button" tabindex="0" aria-label="${item.de} (${item.zh}) hinzufügen">
+              <span class="item-badge-num">${item.num}</span>
+              ${qty > 0 ? `<span class="item-qty-pill">×${qty}</span>` : ""}
+              <div class="item-illustration">${item.svg}</div>
+              <div class="item-zh zh">${item.zh}</div>
+              <div class="item-py py">${item.py}</div>
+              <div class="item-de de-trans">${item.de}</div>
+              <div class="item-price-tag">
+                <span class="num">${item.unitCount}</span><span class="zh">${item.unitZh}</span> | <span class="num">${item.price}</span><span class="zh">块</span>
+              </div>
+              <div class="item-card-actions">
+                <button class="btn-speak-mini" type="button" data-speak-item="${item.zh}" title="Vokabel anhören">🔊</button>
+                <button class="btn-add-mini" type="button" data-add-item="${item.id}">+ Kaufen</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        // Attach event listeners
+        grid.querySelectorAll(".product-card").forEach(card => {
+          card.addEventListener("click", (e) => {
+            if (e.target.closest("[data-speak-item]")) return;
+            const id = card.getAttribute("data-item-id");
+            addToCart(id);
+          });
+        });
+
+        grid.querySelectorAll("[data-speak-item]").forEach(btn => {
+          btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            speakChinese(btn.getAttribute("data-speak-item"));
+          });
+        });
+      }
+
+      function addToCart(itemId) {
+        state.cart[itemId] = (state.cart[itemId] || 0) + 1;
+        hidePayBanner();
+        playTone(660, 0.08, "sine", 0);
+        updateSandboxUI();
+      }
+
+      function updateCartQty(itemId, delta) {
+        if (!state.cart[itemId]) return;
+        state.cart[itemId] += delta;
+        if (state.cart[itemId] <= 0) {
+          delete state.cart[itemId];
+        }
+        hidePayBanner();
+        updateSandboxUI();
+      }
+
+      function clearCart() {
+        state.cart = {};
+        hidePayBanner();
+        updateSandboxUI();
+      }
+
+      function hidePayBanner() {
+        document.getElementById("paySuccessBanner").classList.remove("show");
+      }
+
+      function renderBasket() {
+        const listEl = document.getElementById("basketList");
+        const entries = Object.entries(state.cart);
+
+        if (entries.length === 0) {
+          listEl.innerHTML = `
+            <div class="basket-empty">
+              Der Einkaufskorb ist noch leer.<br/>
+              <span class="zh">购物篮还是空的，请点击左侧商品！</span>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = entries.map(([id, qty]) => {
+          const item = ALL_ITEMS_MAP[id];
+          const subtotal = item.price * qty;
+          const totalUnits = item.unitCount * qty;
+          return `
+            <div class="basket-row">
+              <div class="basket-item-info">
+                <div>
+                  <span class="zh" style="font-size:1.15rem;">${item.zh}</span>
+                  <span class="py"> (${item.py})</span>
+                  <span class="de-trans" style="color:#685E56; font-size:0.9rem;"> – ${item.de}</span>
+                </div>
+                <div style="font-size:0.9rem; color:#4A433D;">
+                  Menge: <span class="num">${totalUnits}</span><span class="zh">${item.unitZh}</span> · 
+                  Teilpreis: <strong><span class="num">${subtotal}</span><span class="zh">块</span></strong>
+                </div>
+              </div>
+              <div class="basket-controls">
+                <button class="qty-btn" type="button" data-qty-dec="${id}" aria-label="Weniger">−</button>
+                <span class="num" style="font-weight:bold; min-width:20px; text-align:center;">${qty}</span>
+                <button class="qty-btn" type="button" data-qty-inc="${id}" aria-label="Mehr">+</button>
+                <button class="qty-btn del-btn" type="button" data-qty-del="${id}" aria-label="Entfernen">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("[data-qty-dec]").forEach(b =>
+          b.addEventListener("click", () => updateCartQty(b.getAttribute("data-qty-dec"), -1))
+        );
+        listEl.querySelectorAll("[data-qty-inc]").forEach(b =>
+          b.addEventListener("click", () => updateCartQty(b.getAttribute("data-qty-inc"), 1))
+        );
+        listEl.querySelectorAll("[data-qty-del]").forEach(b =>
+          b.addEventListener("click", () => updateCartQty(b.getAttribute("data-qty-del"), -999))
+        );
+      }
+
+      function renderLiveDialogue() {
+        const entries = Object.entries(state.cart);
+        const custZhEl = document.getElementById("custLineZh");
+        const custPyEl = document.getElementById("custLinePy");
+        const custDeEl = document.getElementById("custLineDe");
+        const btnSpeakCust = document.getElementById("btnSpeakCustomer");
+
+        const clerkZhEl = document.getElementById("clerkLineZh");
+        const clerkPyEl = document.getElementById("clerkLinePy");
+        const clerkDeEl = document.getElementById("clerkLineDe");
+        const btnSpeakPrice = document.getElementById("btnSpeakPrice");
+
+        let totalPrice = 0;
+        entries.forEach(([id, qty]) => {
+          totalPrice += ALL_ITEMS_MAP[id].price * qty;
+        });
+
+        // Customer Line
+        if (entries.length === 0) {
+          custZhEl.textContent = "我要买这个（……还有这个）。多少钱？";
+          custPyEl.textContent = "Wǒ yào mǎi zhège (... hái yǒu zhège). Duōshao qián?";
+          custDeEl.textContent = "Ich möchte das ... (und das) kaufen. Wie viel kostet es?";
+          btnSpeakCust.setAttribute("data-speak-dynamic", "我要买这个。多少钱？");
+        } else if (!state.exactSentenceMode) {
+          // Pointing mode ("我要买这个，还有这个")
+          if (entries.length === 1) {
+            custZhEl.textContent = "我要买这个。多少钱？";
+            custPyEl.textContent = "Wǒ yào mǎi zhège. Duōshao qián?";
+            custDeEl.textContent = "Ich möchte das hier kaufen. Wie viel kostet es?";
+            btnSpeakCust.setAttribute("data-speak-dynamic", "我要买这个。多少钱？");
+          } else {
+            custZhEl.textContent = "我要买这个，还有这个。多少钱？";
+            custPyEl.textContent = "Wǒ yào mǎi zhège, hái yǒu zhège. Duōshao qián?";
+            custDeEl.textContent = "Ich möchte das hier und noch das dort kaufen. Wie viel kostet es?";
+            btnSpeakCust.setAttribute("data-speak-dynamic", "我要买这个，还有这个。多少钱？");
+          }
+        } else {
+          // Exact item + measure word mode
+          const phrases = entries.map(([id, qty]) => {
+            const item = ALL_ITEMS_MAP[id];
+            const totalUnits = item.unitCount * qty;
+            const mObj = formatMeasureQuantity(totalUnits, item.unitZh, item.unitPy);
+            return {
+              zh: mObj.zh + item.zh,
+              py: mObj.py + " " + item.py,
+              de: `${qty}× ${item.de}`
+            };
+          });
+
+          if (phrases.length === 1) {
+            custZhEl.textContent = `我要买${phrases[0].zh}。多少钱？`;
+            custPyEl.textContent = `Wǒ yào mǎi ${phrases[0].py}. Duōshao qián?`;
+            custDeEl.textContent = `Ich möchte ${phrases[0].de} kaufen. Wie viel kostet es?`;
+            btnSpeakCust.setAttribute("data-speak-dynamic", `我要买${phrases[0].zh}。多少钱？`);
+          } else {
+            const last = phrases[phrases.length - 1];
+            const head = phrases.slice(0, -1);
+            const zhJoined = head.map(p => p.zh).join("、") + "，还有" + last.zh;
+            const pyJoined = head.map(p => p.py).join(", ") + ", hái yǒu " + last.py;
+            const deJoined = head.map(p => p.de).join(", ") + " und noch " + last.de;
+
+            custZhEl.textContent = `我要买${zhJoined}。多少钱？`;
+            custPyEl.textContent = `Wǒ yào mǎi ${pyJoined}. Duōshao qián?`;
+            custDeEl.textContent = `Ich möchte ${deJoined} kaufen. Wie viel kostet es?`;
+            btnSpeakCust.setAttribute("data-speak-dynamic", `我要买${zhJoined}。多少钱？`);
+          }
+        }
+
+        // Clerk Total Price Line
+        const zhPriceObj = numberToChinese(totalPrice);
+        const maskClass = state.hidePrice ? "masked-price" : "";
+        clerkZhEl.innerHTML = `<span class="${maskClass}">${zhPriceObj.zh}块。（<span class="num">${totalPrice}</span>块）</span>`;
+        clerkPyEl.innerHTML = `<span class="${maskClass}">${zhPriceObj.py} kuài.</span>`;
+        clerkDeEl.innerHTML = `<span class="${maskClass}">${totalPrice} Yuan (chinesisches Geld).</span>`;
+        btnSpeakPrice.setAttribute("data-speak-dynamic", `${zhPriceObj.zh}块。`);
+      }
+
+      function updateSandboxUI() {
+        renderSandboxShelf();
+        renderBasket();
+        renderLiveDialogue();
+      }
+
+      /* ======================================================================
+         6. MODE 2: 6-ROUND INTERACTIVE CHALLENGE (闯关挑战)
+         ====================================================================== */
+      const challengeState = {
+        rounds: [],
+        currentIndex: 0,
+        score: 0,
+        streak: 0,
+        selectedCart: {}, // { itemId: qty }
+        answered: false
+      };
+
+      function buildChallengeRounds() {
+        // Generate 6 varied, engaging rounds alternating between Customer & Clerk roles and both scenes
+        const sm = ITEMS_DATA.supermarket;
+        const nm = ITEMS_DATA.nightmarket;
+
+        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        // Round 1: Customer in Supermarket (Exact shopping list - 2 items)
+        const r1ItemA = sm[4]; // 矿泉水 (3块)
+        const r1ItemB = sm[2]; // 薯片 (12块)
+        const round1 = {
+          type: "customer_list",
+          scene: "supermarket",
+          target: { [r1ItemA.id]: 2, [r1ItemB.id]: 1 },
+          instruction: `Kaufe im Supermarkt: 2× ${r1ItemA.de} (${r1ItemA.zh}) und 1× ${r1ItemB.de} (${r1ItemB.zh})!`
+        };
+
+        // Round 2: Clerk in Supermarket (Read/listen to customer order, pick items & calculate price)
+        const r2ItemA = sm[8]; // 牛奶 (15块)
+        const r2ItemB = sm[3]; // 面包 (16块)
+        const m2A = formatMeasureQuantity(r2ItemA.unitCount * 1, r2ItemA.unitZh, r2ItemA.unitPy);
+        const m2B = formatMeasureQuantity(r2ItemB.unitCount * 1, r2ItemB.unitZh, r2ItemB.unitPy);
+        const round2 = {
+          type: "clerk_order",
+          scene: "supermarket",
+          target: { [r2ItemA.id]: 1, [r2ItemB.id]: 1 },
+          totalPrice: r2ItemA.price + r2ItemB.price,
+          quoteZh: `我要买${m2A.zh}${r2ItemA.zh}，还有${m2B.zh}${r2ItemB.zh}。多少钱？`,
+          quotePy: `Wǒ yào mǎi ${m2A.py} ${r2ItemA.py}, hái yǒu ${m2B.py} ${r2ItemB.py}. Duōshao qián?`,
+          instruction: "Der Kunde bestellt auf Chinesisch! Wähle die richtigen Produkte aus und berechne den Gesamtpreis."
+        };
+
+        // Round 3: Customer at Night Market (Exact shopping list)
+        const r3ItemA = nm[0]; // 饺子 (25块)
+        const r3ItemB = nm[6]; // 可乐 (5块)
+        const round3 = {
+          type: "customer_list",
+          scene: "nightmarket",
+          target: { [r3ItemA.id]: 1, [r3ItemB.id]: 2 },
+          instruction: `Du hast Hunger auf dem Nachtmarkt! Kaufe: 1× ${r3ItemA.de} (${r3ItemA.zh}) und 2× ${r3ItemB.de} (${r3ItemB.zh}).`
+        };
+
+        // Round 4: Clerk at Night Market (Read/listen & calculate price)
+        const r4ItemA = nm[1]; // 面条 (20块)
+        const r4ItemB = nm[5]; // 糖葫芦 (10块)
+        const m4A = formatMeasureQuantity(r4ItemA.unitCount * 1, r4ItemA.unitZh, r4ItemA.unitPy);
+        const m4B = formatMeasureQuantity(r4ItemB.unitCount * 2, r4ItemB.unitZh, r4ItemB.unitPy);
+        const round4 = {
+          type: "clerk_order",
+          scene: "nightmarket",
+          target: { [r4ItemA.id]: 1, [r4ItemB.id]: 2 },
+          totalPrice: r4ItemA.price + r4ItemB.price * 2,
+          quoteZh: `我要买${m4A.zh}${r4ItemA.zh}，还有${m4B.zh}${r4ItemB.zh}。多少钱？`,
+          quotePy: `Wǒ yào mǎi ${m4A.py} ${r4ItemA.py}, hái yǒu ${m4B.py} ${r4ItemB.py}. Duōshao qián?`,
+          instruction: "Bedienung am Nachtmarkt-Stand! Klicke die bestellten Speisen an und nenne den Gesamtpreis."
+        };
+
+        // Round 5: Customer Budget Challenge in Supermarket
+        const budget5 = 30;
+        const round5 = {
+          type: "customer_budget",
+          scene: "supermarket",
+          budget: budget5,
+          minDistinct: 2,
+          instruction: `Taschengeld-Challenge: Du hast genau ${budget5} 块 (${budget5} Yuan). Kaufe mindestens 2 verschiedene Produkte im Supermarkt, ohne dein Budget zu überschreiten!`
+        };
+
+        // Round 6: Clerk Big Order at Night Market
+        const r6ItemA = nm[2]; // 烤串 (15块)
+        const r6ItemB = nm[4]; // 烤鱿鱼 (22块)
+        const r6ItemC = nm[6]; // 可乐 (5块)
+        const m6A = formatMeasureQuantity(r6ItemA.unitCount * 1, r6ItemA.unitZh, r6ItemA.unitPy);
+        const m6B = formatMeasureQuantity(r6ItemB.unitCount * 1, r6ItemB.unitZh, r6ItemB.unitPy);
+        const m6C = formatMeasureQuantity(r6ItemC.unitCount * 1, r6ItemC.unitZh, r6ItemC.unitPy);
+        const round6 = {
+          type: "clerk_order",
+          scene: "nightmarket",
+          target: { [r6ItemA.id]: 1, [r6ItemB.id]: 1, [r6ItemC.id]: 1 },
+          totalPrice: r6ItemA.price + r6ItemB.price + r6ItemC.price,
+          quoteZh: `我要买${m6A.zh}${r6ItemA.zh}、${m6B.zh}${r6ItemB.zh}，还有${m6C.zh}${r6ItemC.zh}。多少钱？`,
+          quotePy: `Wǒ yào mǎi ${m6A.py} ${r6ItemA.py}, ${m6B.py} ${r6ItemB.py}, hái yǒu ${m6C.py} ${r6ItemC.py}. Duōshao qián?`,
+          instruction: "Finale Meisterprüfung als Verkäufer/in! Ein Kunde bestellt 3 verschiedene Sachen."
+        };
+
+        return [round1, round2, round3, round4, round5, round6];
+      }
+
+      function startChallenge() {
+        challengeState.rounds = buildChallengeRounds();
+        challengeState.currentIndex = 0;
+        challengeState.score = 0;
+        challengeState.streak = 0;
+        challengeState.selectedCart = {};
+        challengeState.answered = false;
+
+        document.getElementById("challengeActiveArea").classList.remove("hidden");
+        document.getElementById("challengeSummaryArea").classList.add("hidden");
+        renderChallengeRound();
+      }
+
+      function renderChallengeRound() {
+        const round = challengeState.rounds[challengeState.currentIndex];
+        challengeState.selectedCart = {};
+        challengeState.answered = false;
+
+        document.getElementById("chalRoundNum").textContent = challengeState.currentIndex + 1;
+        document.getElementById("chalScore").textContent = challengeState.score;
+        document.getElementById("chalStreak").textContent = challengeState.streak;
+
+        const roleBadge = document.getElementById("missionRoleBadge");
+        const quoteBox = document.getElementById("missionQuoteBox");
+        const priceInputBox = document.getElementById("clerkPriceInputBox");
+        const priceInput = document.getElementById("clerkTotalInput");
+        const feedbackBox = document.getElementById("chalFeedbackBox");
+
+        feedbackBox.className = "feedback-box";
+        feedbackBox.innerHTML = "";
+        priceInput.value = "";
+        document.getElementById("btnSubmitAnswer").classList.remove("hidden");
+        document.getElementById("btnNextRound").classList.add("hidden");
+
+        if (round.type === "clerk_order") {
+          roleBadge.textContent = "🧑‍💼 Deine Rolle: Verkäufer/in (店员)";
+          roleBadge.classList.add("clerk-role");
+          quoteBox.classList.remove("hidden");
+          document.getElementById("missionQuoteZh").textContent = round.quoteZh;
+          document.getElementById("missionQuotePy").textContent = round.quotePy;
+          document.getElementById("btnSpeakMission").setAttribute("data-speak-mission", round.quoteZh);
+          priceInputBox.classList.remove("hidden");
+        } else {
+          roleBadge.textContent = "🛍️ Deine Rolle: Kunde/in (顾客)";
+          roleBadge.classList.remove("clerk-role");
+          quoteBox.classList.add("hidden");
+          priceInputBox.classList.add("hidden");
+        }
+
+        document.getElementById("missionInstruction").textContent = round.instruction;
+        document.getElementById("chalSceneLabel").innerHTML =
+          round.scene === "supermarket" ? "🏬 Supermarkt (<span class='zh'>超市</span>)" : "🏮 Nachtmarkt (<span class='zh'>夜市</span>)";
+
+        renderChallengeGrid();
+        renderChallengeSelectedChips();
+      }
+
+      function renderChallengeGrid() {
+        const round = challengeState.rounds[challengeState.currentIndex];
+        const items = ITEMS_DATA[round.scene];
+        const grid = document.getElementById("challengeItemsGrid");
+
+        grid.innerHTML = items.map(item => {
+          const qty = challengeState.selectedCart[item.id] || 0;
+          return `
+            <div class="product-card ${qty > 0 ? "in-cart" : ""}" data-chal-item="${item.id}" role="button" tabindex="0">
+              <span class="item-badge-num">${item.num}</span>
+              ${qty > 0 ? `<span class="item-qty-pill">×${qty}</span>` : ""}
+              <div class="item-illustration" style="height:64px;">${item.svg}</div>
+              <div class="item-zh zh" style="font-size:1.3rem;">${item.zh}</div>
+              <div class="item-py py">${item.py}</div>
+              <div class="item-de de-trans">${item.de}</div>
+              <div class="item-price-tag" style="font-size:0.9rem;">
+                <span class="num">${item.unitCount}</span><span class="zh">${item.unitZh}</span> | <span class="num">${item.price}</span><span class="zh">块</span>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        grid.querySelectorAll("[data-chal-item]").forEach(card => {
+          card.addEventListener("click", () => {
+            if (challengeState.answered) return;
+            const id = card.getAttribute("data-chal-item");
+            challengeState.selectedCart[id] = (challengeState.selectedCart[id] || 0) + 1;
+            playTone(620, 0.06, "sine", 0);
+            renderChallengeGrid();
+            renderChallengeSelectedChips();
+          });
+        });
+      }
+
+      function renderChallengeSelectedChips() {
+        const box = document.getElementById("chalSelectedChips");
+        const entries = Object.entries(challengeState.selectedCart);
+        if (entries.length === 0) {
+          box.innerHTML = `<span style="color:#685E56;">Noch nichts ausgewählt...</span>`;
+          return;
+        }
+        box.innerHTML = entries.map(([id, qty]) => {
+          const item = ALL_ITEMS_MAP[id];
+          return `
+            <span class="chip">
+              <span class="zh">${item.zh}</span> ×<span class="num">${qty}</span>
+              <button type="button" data-chal-rem="${id}" title="1 entfernen">−</button>
+            </span>
+          `;
+        }).join("");
+
+        box.querySelectorAll("[data-chal-rem]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            if (challengeState.answered) return;
+            const id = btn.getAttribute("data-chal-rem");
+            challengeState.selectedCart[id]--;
+            if (challengeState.selectedCart[id] <= 0) delete challengeState.selectedCart[id];
+            renderChallengeGrid();
+            renderChallengeSelectedChips();
+          });
+        });
+      }
+
+      function mapsEqual(a, b) {
+        const keysA = Object.keys(a);
+        const keysB = Object.keys(b);
+        if (keysA.length !== keysB.length) return false;
+        return keysA.every(k => a[k] === b[k]);
+      }
+
+      function checkChallengeAnswer() {
+        if (challengeState.answered) return;
+        const round = challengeState.rounds[challengeState.currentIndex];
+        const feedbackBox = document.getElementById("chalFeedbackBox");
+
+        let isCorrect = false;
+        let explanation = "";
+
+        if (round.type === "customer_list") {
+          isCorrect = mapsEqual(challengeState.selectedCart, round.target);
+          if (isCorrect) {
+            explanation = `🎉 <span class="zh">太好了！</span> Perfekt eingekauft!`;
+          } else {
+            const expectedText = Object.entries(round.target)
+              .map(([id, q]) => `${q}× ${ALL_ITEMS_MAP[id].zh} (${ALL_ITEMS_MAP[id].de})`)
+              .join(" und ");
+            explanation = `❌ Nicht ganz! Gesucht war: <strong>${expectedText}</strong>.`;
+          }
+        } else if (round.type === "customer_budget") {
+          const entries = Object.entries(challengeState.selectedCart);
+          const distinctCount = entries.length;
+          let sum = 0;
+          entries.forEach(([id, q]) => (sum += ALL_ITEMS_MAP[id].price * q));
+          isCorrect = distinctCount >= round.minDistinct && sum > 0 && sum <= round.budget;
+          if (isCorrect) {
+            const zhNum = numberToChinese(sum);
+            explanation = `🎉 <span class="zh">很好！</span> Du hast ${distinctCount} verschiedene Artikel für insgesamt <strong>${sum} <span class="zh">块</span> (${zhNum.zh}块)</strong> gekauft – voll im Budget!`;
+          } else if (distinctCount < round.minDistinct) {
+            explanation = `❌ Bitte wähle mindestens <strong>${round.minDistinct} verschiedene Produkte</strong> aus! (Aktuell: ${sum} 块)`;
+          } else {
+            explanation = `❌ Oh! Das kostet zusammen <strong>${sum} 块</strong> und ist leider teurer als dein Budget von ${round.budget} 块.`;
+          }
+        } else if (round.type === "clerk_order") {
+          const enteredPrice = parseInt(document.getElementById("clerkTotalInput").value, 10);
+          const itemsRight = mapsEqual(challengeState.selectedCart, round.target);
+          const priceRight = enteredPrice === round.totalPrice;
+          isCorrect = itemsRight && priceRight;
+
+          const zhTotal = numberToChinese(round.totalPrice);
+          const expectedText = Object.entries(round.target)
+            .map(([id, q]) => `${q}× ${ALL_ITEMS_MAP[id].zh} (${ALL_ITEMS_MAP[id].price * q}块)`)
+            .join(" + ");
+
+          if (isCorrect) {
+            explanation = `🎉 <span class="zh">非常棒！</span> Richtige Artikel und richtiger Preis: <strong>${zhTotal.zh}块 (${round.totalPrice}块)</strong>!`;
+          } else {
+            explanation = `❌ Fast! Richtige Bestellung: <strong>${expectedText}</strong> = <strong>${round.totalPrice} <span class="zh">块</span> (${zhTotal.zh}块)</strong>.`;
+          }
+        }
+
+        challengeState.answered = true;
+        if (isCorrect) {
+          challengeState.streak += 1;
+          challengeState.score += 100 + (challengeState.streak - 1) * 20;
+          feedbackBox.className = "feedback-box correct";
+          playSuccessChime();
+        } else {
+          challengeState.streak = 0;
+          feedbackBox.className = "feedback-box wrong";
+          playErrorSound();
+        }
+
+        feedbackBox.innerHTML = explanation;
+        document.getElementById("chalScore").textContent = challengeState.score;
+        document.getElementById("chalStreak").textContent = challengeState.streak;
+
+        document.getElementById("btnSubmitAnswer").classList.add("hidden");
+        const nextBtn = document.getElementById("btnNextRound");
+        nextBtn.classList.remove("hidden");
+        nextBtn.innerHTML =
+          challengeState.currentIndex + 1 < challengeState.rounds.length
+            ? `➡️ Nächste Runde (<span class="zh">下一题</span>)`
+            : `🏁 Ergebnis ansehen (<span class="zh">查看成绩</span>)`;
+      }
+
+      function advanceChallengeRound() {
+        if (challengeState.currentIndex + 1 < challengeState.rounds.length) {
+          challengeState.currentIndex += 1;
+          renderChallengeRound();
+        } else {
+          // Show final summary
+          document.getElementById("challengeActiveArea").classList.add("hidden");
+          const sumArea = document.getElementById("challengeSummaryArea");
+          sumArea.classList.remove("hidden");
+          document.getElementById("summaryScoreText").innerHTML =
+            `Deine Gesamtpunktzahl: <strong>${challengeState.score} Punkte</strong>`;
+          document.getElementById("summaryComment").innerHTML =
+            challengeState.score >= 500
+              ? `Hervorragend! Du bist ein echter Einkaufs-Profi auf Chinesisch! (<span class="zh">你真厉害！</span>)`
+              : `Gut gemacht! Übe im freien Rollenspiel weiter, um noch sicherer zu werden! (<span class="zh">继续加油！</span>)`;
+          playSuccessChime();
+        }
+      }
+
+      /* ======================================================================
+         7. WIRE UP GLOBAL EVENT LISTENERS & INITIALIZE
+         ====================================================================== */
+      function init() {
+        // Pinyin & German Difficulty Toggles
+        const btnTogglePinyin = document.getElementById("btnTogglePinyin");
+        const btnToggleGerman = document.getElementById("btnToggleGerman");
+
+        btnTogglePinyin.addEventListener("click", () => {
+          state.showPinyin = !state.showPinyin;
+          document.body.classList.toggle("hide-pinyin", !state.showPinyin);
+          btnTogglePinyin.classList.toggle("active", state.showPinyin);
+          btnTogglePinyin.innerHTML = `<span>🔤 Pinyin: ${state.showPinyin ? "AN" : "AUS"}</span>`;
+        });
+
+        btnToggleGerman.addEventListener("click", () => {
+          state.showGerman = !state.showGerman;
+          document.body.classList.toggle("hide-german", !state.showGerman);
+          btnToggleGerman.classList.toggle("active", state.showGerman);
+          btnToggleGerman.innerHTML = `<span>🇩🇪 Deutsch: ${state.showGerman ? "AN" : "AUS"}</span>`;
+        });
+
+        // Mode Tabs
+        const tabSandbox = document.getElementById("tabModeSandbox");
+        const tabChallenge = document.getElementById("tabModeChallenge");
+        const viewSandbox = document.getElementById("viewSandbox");
+        const viewChallenge = document.getElementById("viewChallenge");
+        const sceneSwitcherBox = document.getElementById("sceneSwitcherBox");
+
+        tabSandbox.addEventListener("click", () => {
+          state.mode = "sandbox";
+          tabSandbox.classList.add("active-mode");
+          tabChallenge.classList.remove("active-mode");
+          viewSandbox.classList.remove("hidden");
+          viewChallenge.classList.add("hidden");
+          sceneSwitcherBox.classList.remove("hidden");
+        });
+
+        tabChallenge.addEventListener("click", () => {
+          state.mode = "challenge";
+          tabChallenge.classList.add("active-mode");
+          tabSandbox.classList.remove("active-mode");
+          viewChallenge.classList.remove("hidden");
+          viewSandbox.classList.add("hidden");
+          sceneSwitcherBox.classList.add("hidden");
+          if (challengeState.rounds.length === 0) {
+            startChallenge();
+          }
+        });
+
+        // Scene Tabs
+        const tabSupermarket = document.getElementById("tabSceneSupermarket");
+        const tabNightmarket = document.getElementById("tabSceneNightmarket");
+
+        tabSupermarket.addEventListener("click", () => {
+          state.scene = "supermarket";
+          tabSupermarket.classList.add("active-scene");
+          tabNightmarket.classList.remove("active-scene");
+          renderSandboxShelf();
+        });
+
+        tabNightmarket.addEventListener("click", () => {
+          state.scene = "nightmarket";
+          tabNightmarket.classList.add("active-scene");
+          tabSupermarket.classList.remove("active-scene");
+          renderSandboxShelf();
+        });
+
+        // Sandbox Dialogue & Cart Controls
+        document.getElementById("btnClearCart").addEventListener("click", clearCart);
+
+        const btnPhraseStyle = document.getElementById("btnPhraseStyle");
+        btnPhraseStyle.addEventListener("click", () => {
+          state.exactSentenceMode = !state.exactSentenceMode;
+          btnPhraseStyle.classList.toggle("active", state.exactSentenceMode);
+          btnPhraseStyle.innerHTML = state.exactSentenceMode
+            ? `🗣️ Satzbau: <span class="zh">具体商品</span> (Genau)`
+            : `👉 Satzbau: <span class="zh">我要买这个</span> (Zeigen)`;
+          renderLiveDialogue();
+        });
+
+        const btnHidePrice = document.getElementById("btnHidePrice");
+        btnHidePrice.addEventListener("click", () => {
+          state.hidePrice = !state.hidePrice;
+          btnHidePrice.classList.toggle("active", state.hidePrice);
+          btnHidePrice.innerHTML = state.hidePrice
+            ? `👁️ Preis zeigen (<span class="zh">显示总价</span>)`
+            : `🙈 Preis verdecken (<span class="zh">隐藏总价</span>)`;
+          renderLiveDialogue();
+        });
+
+        // Static & Dynamic Dialogue Speech Buttons
+        document.querySelectorAll("[data-speak]").forEach(btn => {
+          btn.addEventListener("click", () => speakChinese(btn.getAttribute("data-speak")));
+        });
+
+        document.getElementById("btnSpeakCustomer").addEventListener("click", (e) => {
+          speakChinese(e.currentTarget.getAttribute("data-speak-dynamic") || "我要买这个。多少钱？");
+        });
+
+        document.getElementById("btnSpeakPrice").addEventListener("click", (e) => {
+          speakChinese(e.currentTarget.getAttribute("data-speak-dynamic") || "零块。");
+        });
+
+        // QR Scan Payment Button
+        document.getElementById("btnScanPay").addEventListener("click", () => {
+          playScanBeep();
+          let totalPrice = 0;
+          Object.entries(state.cart).forEach(([id, qty]) => {
+            totalPrice += ALL_ITEMS_MAP[id].price * qty;
+          });
+          document.getElementById("paidAmountText").textContent = totalPrice;
+          const banner = document.getElementById("paySuccessBanner");
+          banner.classList.remove("show");
+          void banner.offsetWidth; // trigger reflow for animation
+          banner.classList.add("show");
+          speakChinese("我扫你。谢谢！");
+        });
+
+        // Challenge Buttons
+        document.getElementById("btnSpeakMission").addEventListener("click", (e) => {
+          speakChinese(e.currentTarget.getAttribute("data-speak-mission") || "");
+        });
+
+        document.getElementById("btnChalClear").addEventListener("click", () => {
+          if (challengeState.answered) return;
+          challengeState.selectedCart = {};
+          renderChallengeGrid();
+          renderChallengeSelectedChips();
+        });
+
+        document.getElementById("btnSubmitAnswer").addEventListener("click", checkChallengeAnswer);
+        document.getElementById("btnNextRound").addEventListener("click", advanceChallengeRound);
+        document.getElementById("btnRestartChallenge").addEventListener("click", startChallenge);
+        document.getElementById("btnPlayAgainFinal").addEventListener("click", startChallenge);
+
+        // Initial Render
+        updateSandboxUI();
+      }
+
+      window.addEventListener("DOMContentLoaded", init);
+    })();
+  </script>
+</body>
+</html>
