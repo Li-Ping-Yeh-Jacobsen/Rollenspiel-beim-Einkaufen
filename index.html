@@ -28,9 +28,9 @@
       --radius-md: 14px;
       --radius-lg: 20px;
 
-      /* Mandatory Font Stacks */
+      /* Mandatory Font Stacks (Optimized for Desktop & Mobile Pinyin Readability) */
       --font-zh: 'DFKai-SB', 'KaiTi', 'STKaiti', serif;
-      --font-py: 'Comic Sans MS', 'Chalkboard SE', cursive, sans-serif;
+      --font-py: 'Comic Sans MS', 'Chalkboard SE', 'Arial Rounded MT Bold', 'Helvetica Neue', Arial, sans-serif;
       --font-de: 'Times New Roman', Georgia, serif;
     }
 
@@ -60,7 +60,10 @@
     .py {
       font-family: var(--font-py);
       color: var(--primary-red);
-      font-size: 0.95em;
+      font-size: 0.98em;
+      letter-spacing: 0.03em;
+      line-height: 1.55;
+      word-spacing: 0.08em;
     }
 
     .de, .num {
@@ -382,8 +385,8 @@
     }
 
     .item-py {
-      font-size: 0.95rem;
-      margin: 2px 0;
+      font-size: 1rem;
+      margin: 3px 0;
     }
 
     .item-de {
@@ -680,8 +683,8 @@
     }
 
     .line-py {
-      font-size: 0.98rem;
-      margin-top: 2px;
+      font-size: 1.02rem;
+      margin-top: 3px;
     }
 
     .line-de {
@@ -1012,6 +1015,23 @@
 
     .toast-notice.visible {
       opacity: 1;
+    }
+
+    /* ==========================================================================
+       MOBILE READABILITY ENHANCEMENTS (SMALL SCREENS)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      .item-py {
+        font-size: 1.06rem;
+      }
+      .line-py {
+        font-size: 1.08rem;
+      }
+      .items-grid {
+        grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+        gap: 10px;
+        padding: 12px;
+      }
     }
   </style>
 </head>
@@ -1616,7 +1636,6 @@
 
       // Tone sandhi helper for "一" (yī) before measure words
       function getYiPinyinForUnit(unitPy) {
-        // 4th tone measure words: 个(gè), 袋(dài), 串(chuàn), 盒(hé is 2nd, 瓶 píng 2nd, 碗 wǎn 3rd, 斤 jīn 1st, 包 bāo 1st)
         const fourthToneUnits = ["gè", "dài", "chuàn"];
         return fourthToneUnits.includes(unitPy) ? "yí" : "yì";
       }
@@ -1738,7 +1757,7 @@
           window.speechSynthesis.cancel();
           const utter = new SpeechSynthesisUtterance(text);
           utter.lang = "zh-CN";
-          utter.rate = 0.88; // Slightly slower for middle-school learners
+          utter.rate = 0.88;
           const voices = window.speechSynthesis.getVoices();
           const zhVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes("zh"));
           if (zhVoice) utter.voice = zhVoice;
@@ -1759,10 +1778,10 @@
          4. APPLICATION STATE
          ====================================================================== */
       const state = {
-        mode: "sandbox", // "sandbox" | "challenge"
-        scene: "supermarket", // "supermarket" | "nightmarket"
-        cart: {}, // { itemId: quantity }
-        exactSentenceMode: true, // true: "我要买一盒巧克力" | false: "我要买这个"
+        mode: "sandbox",
+        scene: "supermarket",
+        cart: {},
+        exactSentenceMode: true,
         hidePrice: false,
         showPinyin: true,
         showGerman: true
@@ -1815,7 +1834,6 @@
           `;
         }).join("");
 
-        // Attach event listeners
         grid.querySelectorAll(".product-card").forEach(card => {
           card.addEventListener("click", (e) => {
             if (e.target.closest("[data-speak-item]")) return;
@@ -1928,14 +1946,12 @@
           totalPrice += ALL_ITEMS_MAP[id].price * qty;
         });
 
-        // Customer Line
         if (entries.length === 0) {
           custZhEl.textContent = "我要买这个（……还有这个）。多少钱？";
           custPyEl.textContent = "Wǒ yào mǎi zhège (... hái yǒu zhège). Duōshao qián?";
           custDeEl.textContent = "Ich möchte das ... (und das) kaufen. Wie viel kostet es?";
           btnSpeakCust.setAttribute("data-speak-dynamic", "我要买这个。多少钱？");
         } else if (!state.exactSentenceMode) {
-          // Pointing mode ("我要买这个，还有这个")
           if (entries.length === 1) {
             custZhEl.textContent = "我要买这个。多少钱？";
             custPyEl.textContent = "Wǒ yào mǎi zhège. Duōshao qián?";
@@ -1948,7 +1964,6 @@
             btnSpeakCust.setAttribute("data-speak-dynamic", "我要买这个，还有这个。多少钱？");
           }
         } else {
-          // Exact item + measure word mode
           const phrases = entries.map(([id, qty]) => {
             const item = ALL_ITEMS_MAP[id];
             const totalUnits = item.unitCount * qty;
@@ -1979,7 +1994,6 @@
           }
         }
 
-        // Clerk Total Price Line
         const zhPriceObj = numberToChinese(totalPrice);
         const maskClass = state.hidePrice ? "masked-price" : "";
         clerkZhEl.innerHTML = `<span class="${maskClass}">${zhPriceObj.zh}块。（<span class="num">${totalPrice}</span>块）</span>`;
@@ -2002,20 +2016,16 @@
         currentIndex: 0,
         score: 0,
         streak: 0,
-        selectedCart: {}, // { itemId: qty }
+        selectedCart: {},
         answered: false
       };
 
       function buildChallengeRounds() {
-        // Generate 6 varied, engaging rounds alternating between Customer & Clerk roles and both scenes
         const sm = ITEMS_DATA.supermarket;
         const nm = ITEMS_DATA.nightmarket;
 
-        const pickRandom = (arr) => arr[Math.floor(Math.random() * arr.length)];
-
-        // Round 1: Customer in Supermarket (Exact shopping list - 2 items)
-        const r1ItemA = sm[4]; // 矿泉水 (3块)
-        const r1ItemB = sm[2]; // 薯片 (12块)
+        const r1ItemA = sm[4];
+        const r1ItemB = sm[2];
         const round1 = {
           type: "customer_list",
           scene: "supermarket",
@@ -2023,9 +2033,8 @@
           instruction: `Kaufe im Supermarkt: 2× ${r1ItemA.de} (${r1ItemA.zh}) und 1× ${r1ItemB.de} (${r1ItemB.zh})!`
         };
 
-        // Round 2: Clerk in Supermarket (Read/listen to customer order, pick items & calculate price)
-        const r2ItemA = sm[8]; // 牛奶 (15块)
-        const r2ItemB = sm[3]; // 面包 (16块)
+        const r2ItemA = sm[8];
+        const r2ItemB = sm[3];
         const m2A = formatMeasureQuantity(r2ItemA.unitCount * 1, r2ItemA.unitZh, r2ItemA.unitPy);
         const m2B = formatMeasureQuantity(r2ItemB.unitCount * 1, r2ItemB.unitZh, r2ItemB.unitPy);
         const round2 = {
@@ -2038,9 +2047,8 @@
           instruction: "Der Kunde bestellt auf Chinesisch! Wähle die richtigen Produkte aus und berechne den Gesamtpreis."
         };
 
-        // Round 3: Customer at Night Market (Exact shopping list)
-        const r3ItemA = nm[0]; // 饺子 (25块)
-        const r3ItemB = nm[6]; // 可乐 (5块)
+        const r3ItemA = nm[0];
+        const r3ItemB = nm[6];
         const round3 = {
           type: "customer_list",
           scene: "nightmarket",
@@ -2048,9 +2056,8 @@
           instruction: `Du hast Hunger auf dem Nachtmarkt! Kaufe: 1× ${r3ItemA.de} (${r3ItemA.zh}) und 2× ${r3ItemB.de} (${r3ItemB.zh}).`
         };
 
-        // Round 4: Clerk at Night Market (Read/listen & calculate price)
-        const r4ItemA = nm[1]; // 面条 (20块)
-        const r4ItemB = nm[5]; // 糖葫芦 (10块)
+        const r4ItemA = nm[1];
+        const r4ItemB = nm[5];
         const m4A = formatMeasureQuantity(r4ItemA.unitCount * 1, r4ItemA.unitZh, r4ItemA.unitPy);
         const m4B = formatMeasureQuantity(r4ItemB.unitCount * 2, r4ItemB.unitZh, r4ItemB.unitPy);
         const round4 = {
@@ -2063,7 +2070,6 @@
           instruction: "Bedienung am Nachtmarkt-Stand! Klicke die bestellten Speisen an und nenne den Gesamtpreis."
         };
 
-        // Round 5: Customer Budget Challenge in Supermarket
         const budget5 = 30;
         const round5 = {
           type: "customer_budget",
@@ -2073,10 +2079,9 @@
           instruction: `Taschengeld-Challenge: Du hast genau ${budget5} 块 (${budget5} Yuan). Kaufe mindestens 2 verschiedene Produkte im Supermarkt, ohne dein Budget zu überschreiten!`
         };
 
-        // Round 6: Clerk Big Order at Night Market
-        const r6ItemA = nm[2]; // 烤串 (15块)
-        const r6ItemB = nm[4]; // 烤鱿鱼 (22块)
-        const r6ItemC = nm[6]; // 可乐 (5块)
+        const r6ItemA = nm[2];
+        const r6ItemB = nm[4];
+        const r6ItemC = nm[6];
         const m6A = formatMeasureQuantity(r6ItemA.unitCount * 1, r6ItemA.unitZh, r6ItemA.unitPy);
         const m6B = formatMeasureQuantity(r6ItemB.unitCount * 1, r6ItemB.unitZh, r6ItemB.unitPy);
         const m6C = formatMeasureQuantity(r6ItemC.unitCount * 1, r6ItemC.unitZh, r6ItemC.unitPy);
@@ -2300,7 +2305,6 @@
           challengeState.currentIndex += 1;
           renderChallengeRound();
         } else {
-          // Show final summary
           document.getElementById("challengeActiveArea").classList.add("hidden");
           const sumArea = document.getElementById("challengeSummaryArea");
           sumArea.classList.remove("hidden");
@@ -2318,7 +2322,6 @@
          7. WIRE UP GLOBAL EVENT LISTENERS & INITIALIZE
          ====================================================================== */
       function init() {
-        // Pinyin & German Difficulty Toggles
         const btnTogglePinyin = document.getElementById("btnTogglePinyin");
         const btnToggleGerman = document.getElementById("btnToggleGerman");
 
@@ -2336,7 +2339,6 @@
           btnToggleGerman.innerHTML = `<span>🇩🇪 Deutsch: ${state.showGerman ? "AN" : "AUS"}</span>`;
         });
 
-        // Mode Tabs
         const tabSandbox = document.getElementById("tabModeSandbox");
         const tabChallenge = document.getElementById("tabModeChallenge");
         const viewSandbox = document.getElementById("viewSandbox");
@@ -2364,7 +2366,6 @@
           }
         });
 
-        // Scene Tabs
         const tabSupermarket = document.getElementById("tabSceneSupermarket");
         const tabNightmarket = document.getElementById("tabSceneNightmarket");
 
@@ -2382,7 +2383,6 @@
           renderSandboxShelf();
         });
 
-        // Sandbox Dialogue & Cart Controls
         document.getElementById("btnClearCart").addEventListener("click", clearCart);
 
         const btnPhraseStyle = document.getElementById("btnPhraseStyle");
@@ -2405,7 +2405,6 @@
           renderLiveDialogue();
         });
 
-        // Static & Dynamic Dialogue Speech Buttons
         document.querySelectorAll("[data-speak]").forEach(btn => {
           btn.addEventListener("click", () => speakChinese(btn.getAttribute("data-speak")));
         });
@@ -2418,7 +2417,6 @@
           speakChinese(e.currentTarget.getAttribute("data-speak-dynamic") || "零块。");
         });
 
-        // QR Scan Payment Button
         document.getElementById("btnScanPay").addEventListener("click", () => {
           playScanBeep();
           let totalPrice = 0;
@@ -2428,12 +2426,11 @@
           document.getElementById("paidAmountText").textContent = totalPrice;
           const banner = document.getElementById("paySuccessBanner");
           banner.classList.remove("show");
-          void banner.offsetWidth; // trigger reflow for animation
+          void banner.offsetWidth;
           banner.classList.add("show");
           speakChinese("我扫你。谢谢！");
         });
 
-        // Challenge Buttons
         document.getElementById("btnSpeakMission").addEventListener("click", (e) => {
           speakChinese(e.currentTarget.getAttribute("data-speak-mission") || "");
         });
@@ -2450,7 +2447,6 @@
         document.getElementById("btnRestartChallenge").addEventListener("click", startChallenge);
         document.getElementById("btnPlayAgainFinal").addEventListener("click", startChallenge);
 
-        // Initial Render
         updateSandboxUI();
       }
 
